@@ -1,0 +1,6 @@
+{
+  "name": "Green Soul — 3D Gaming Desk Showroom",
+  "description": "Interactive cinematic 3D showroom for the Green Soul height-adjustable electric gaming desk featuring accurate ergonomic geometry, carbon-fibre finish, sculpted metal legs, integrated charging, digital controller, and electric height simulation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
