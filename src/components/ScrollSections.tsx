@@ -44,6 +44,7 @@ interface ScrollSectionsProps {
   explorerViewId: ExplorerViewId;
   explorerExploded: boolean;
   explorerRotate: boolean;
+  viewsSectionActive: boolean;
   onSelectExplorerView: (id: ExplorerViewId) => void;
   onToggleExplorerExploded: () => void;
   onToggleExplorerRotate: () => void;
@@ -55,7 +56,7 @@ interface ScrollSectionsProps {
   onSavePreset: (id: MemoryPreset['id']) => void;
   onCycleMemory: () => void;
   onAddToCart: (qty: number) => void;
-  onAddCatalogProduct: (product: CatalogProduct) => void;
+  onAddCatalogProduct: (product: CatalogProduct, qty?: number) => void;
   onOpenCart: () => void;
 }
 
@@ -74,6 +75,7 @@ export function ScrollSections({
   explorerViewId,
   explorerExploded,
   explorerRotate,
+  viewsSectionActive,
   onSelectExplorerView,
   onToggleExplorerExploded,
   onToggleExplorerRotate,
@@ -229,6 +231,7 @@ export function ScrollSections({
         activeViewId={explorerViewId}
         exploded={explorerExploded}
         rotateEnabled={explorerRotate}
+        dockVisible={viewsSectionActive}
         onSelectView={onSelectExplorerView}
         onToggleExploded={onToggleExplorerExploded}
         onToggleRotate={onToggleExplorerRotate}

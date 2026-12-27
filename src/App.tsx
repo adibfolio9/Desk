@@ -127,17 +127,18 @@ export default function App() {
   );
 
   const handleAddCatalogProduct = useCallback(
-    (product: CatalogProduct) => {
+    (product: CatalogProduct, qty = 1) => {
+      const safeQty = Math.max(1, Math.min(20, qty));
       const existing = cartItems.find((item) => item.id === product.id);
       const next = existing
-        ? cartItems.map((item) => (item.id === product.id ? { ...item, qty: Math.min(20, item.qty + 1) } : item))
+        ? cartItems.map((item) => (item.id === product.id ? { ...item, qty: Math.min(20, item.qty + safeQty) } : item))
         : [
             ...cartItems,
             {
               id: product.id,
               name: product.name,
               variant: product.specs,
-              qty: 1,
+              qty: safeQty,
             },
           ];
       persistCart(next);
@@ -513,11 +514,20 @@ export default function App() {
     };
   }, [syncCameraFromScroll]);
 
-  // Keyboard shortcuts when in interactive 3D mode
+  // Keyboard shortcuts for interactive 3D mode and the 3D View Explorer section
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (!interactiveMode) return;
+      if (!interactiveMode) {
+        if (viewsSectionActive && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+          e.preventDefault();
+          const idx = Math.max(0, EXPLORER_VIEWS.findIndex((v) => v.id === explorerViewIdRef.current));
+          const delta = e.key === 'ArrowRight' ? 1 : -1;
+          const next = EXPLORER_VIEWS[(idx + delta + EXPLORER_VIEWS.length) % EXPLORER_VIEWS.length];
+          handleSelectExplorerView(next.id);
+        }
+        return;
+      }
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         handleStepScene(1);
@@ -539,7 +549,16 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeHotspotId, applyHeight, handleDismissHotspot, handleExitExplore, handleStepScene, interactiveMode]);
+  }, [
+    activeHotspotId,
+    applyHeight,
+    handleDismissHotspot,
+    handleExitExplore,
+    handleSelectExplorerView,
+    handleStepScene,
+    interactiveMode,
+    viewsSectionActive,
+  ]);
 
   return (
     <div className={`relative w-full bg-[#090a0c] ${interactiveMode ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
@@ -618,6 +637,7 @@ export default function App() {
           explorerViewId={explorerViewId}
           explorerExploded={explorerExploded}
           explorerRotate={explorerRotate}
+          viewsSectionActive={viewsSectionActive}
           onSelectExplorerView={handleSelectExplorerView}
           onToggleExplorerExploded={handleToggleExplorerExploded}
           onToggleExplorerRotate={handleToggleExplorerRotate}

@@ -40,7 +40,7 @@ export function TopBar({
       <button
         type="button"
         onClick={() => onSelectScene('overview')}
-        className="whitespace-nowrap shrink-0 text-[15px] font-semibold tracking-[-0.02em] text-[#f4f4f2] hover:opacity-85 transition-opacity md:text-[16px]"
+        className="font-pixel whitespace-nowrap shrink-0 text-[16px] tracking-[0.02em] text-[#f4f4f2] hover:opacity-85 transition-opacity md:text-[18px]"
       >
         {DESK_SPECS.brand}
       </button>

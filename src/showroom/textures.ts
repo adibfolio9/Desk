@@ -239,7 +239,7 @@ export function createWirelessChargerTexture(maxAnisotropy: number): THREE.Canva
 
   // Crisp small "Wireless Charging" label below icon
   ctx.fillStyle = '#e6e6e4';
-  ctx.font = '500 28px "Instrument Sans", -apple-system, sans-serif';
+  ctx.font = '500 28px "Geist", -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('Wireless Charging', cx, size * 0.695);
@@ -419,7 +419,7 @@ export function createControllerDisplay(maxAnisotropy: number): ControllerDispla
         aCtx.closePath();
         aCtx.fill();
       } else {
-        aCtx.font = '600 68px "Instrument Sans", sans-serif';
+        aCtx.font = '600 68px "Geist", sans-serif';
         aCtx.textAlign = 'center';
         aCtx.textBaseline = 'middle';
         aCtx.fillText('M', cx, cy + 4);
