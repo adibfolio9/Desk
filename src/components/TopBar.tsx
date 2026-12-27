@@ -1,5 +1,6 @@
-import { ArrowLeft, Compass, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Compass, LogOut, ShoppingBag, User } from 'lucide-react';
 import { DESK_SPECS, type SceneId } from '../content';
+import type { AuthUser } from './PipLoginModal';
 
 interface TopBarProps {
   activeSceneId: SceneId | 'views';
@@ -7,9 +8,12 @@ interface TopBarProps {
   interactiveMode: boolean;
   scrollProgress: number;
   cartCount: number;
+  user: AuthUser | null;
   onSelectScene: (id: SceneId | 'views') => void;
   onToggleInteractive: () => void;
   onOpenCart: () => void;
+  onOpenLogin: () => void;
+  onSignOut: () => void;
 }
 
 const TOP_NAV_ITEMS: { id: SceneId | 'views'; label: string }[] = [
@@ -26,9 +30,12 @@ export function TopBar({
   interactiveMode,
   scrollProgress,
   cartCount,
+  user,
   onSelectScene,
   onToggleInteractive,
   onOpenCart,
+  onOpenLogin,
+  onSignOut,
 }: TopBarProps) {
   return (
     <header
@@ -67,8 +74,39 @@ export function TopBar({
         })}
       </nav>
 
-      {/* Zone 3: Cart icon trigger + Explore 3D / Back to Story toggle */}
+      {/* Zone 3: Sign in / Account + Cart + Explore 3D toggle */}
       <div className="flex shrink-0 items-center gap-2">
+        {user ? (
+          <button
+            type="button"
+            onClick={onSignOut}
+            title={`Signed in as ${user.email} — click to sign out`}
+            className="hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#8ff0c2]/30 bg-[#8ff0c2]/10 px-2.5 text-[11.5px] font-medium text-[#d8fceb] hover:border-[#8ff0c2]/60 hover:bg-[#8ff0c2]/18 transition-colors sm:inline-flex"
+          >
+            {user.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="h-4 w-4 rounded-full object-cover"
+              />
+            ) : (
+              <User className="h-3.5 w-3.5 text-[#8ff0c2]" />
+            )}
+            <span>{user.name.split(' ')[0]}</span>
+            <LogOut className="h-3 w-3 opacity-65" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenLogin}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border border-white/18 bg-white/5 px-2.5 text-[12px] font-medium text-[#f4f4f2] hover:border-white/45 hover:bg-white/12 transition-colors"
+          >
+            <User className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sign in</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onOpenCart}

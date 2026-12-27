@@ -19,9 +19,33 @@ import { DimensionLabels } from './components/DimensionLabels';
 import { ControlDock } from './components/ControlDock';
 import { ScrollSections } from './components/ScrollSections';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
+import { signOutUser, subscribeAuthState } from './firebase';
+import { PipLoginModal, type AuthUser } from './components/PipLoginModal';
 
 const STORAGE_KEY = 'greensoul-desk-presets-v1';
 const CART_STORAGE_KEY = 'greensoul-desk-cart-v1';
+const USER_STORAGE_KEY = 'greensoul-user-v1';
+
+function loadSavedUser(): AuthUser | null {
+  try {
+    const raw = window.localStorage.getItem(USER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AuthUser>;
+    // Google sessions are restored live by Firebase onAuthStateChanged
+    if (parsed.provider === 'google') return null;
+    if (typeof parsed.email === 'string' && typeof parsed.name === 'string') {
+      return {
+        name: parsed.name,
+        email: parsed.email,
+        provider: 'demo',
+        signedInAt: typeof parsed.signedInAt === 'string' ? parsed.signedInAt : new Date().toISOString(),
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 function loadSavedCart(): CartItem[] {
   try {
@@ -95,6 +119,61 @@ export default function App() {
   const [viewsSectionActive, setViewsSectionActive] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>(loadSavedCart);
   const [cartOpen, setCartOpen] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(loadSavedUser);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginReason, setLoginReason] = useState<string | undefined>(undefined);
+
+  // Sync live Firebase Google authentication sessions
+  useEffect(() => {
+    const unsubscribe = subscribeAuthState((fbUser) => {
+      if (fbUser && fbUser.email) {
+        setUser({
+          uid: fbUser.uid,
+          name: fbUser.displayName || fbUser.email.split('@')[0] || 'Customer',
+          email: fbUser.email,
+          photoURL: fbUser.photoURL || undefined,
+          provider: 'google',
+          signedInAt: fbUser.metadata.lastSignInTime || new Date().toISOString(),
+        });
+      } else {
+        setUser((prev) => (prev?.provider === 'google' ? null : prev));
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleAuthSuccess = useCallback((nextUser: AuthUser) => {
+    setUser(nextUser);
+    try {
+      if (nextUser.provider === 'demo') {
+        window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(nextUser));
+      } else {
+        window.localStorage.removeItem(USER_STORAGE_KEY);
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+    setLoginOpen(false);
+    setLoginReason(undefined);
+  }, []);
+
+  const handleSignOut = useCallback(() => {
+    const wasGoogle = user?.provider === 'google';
+    setUser(null);
+    try {
+      window.localStorage.removeItem(USER_STORAGE_KEY);
+    } catch {
+      // ignore storage quota errors
+    }
+    if (wasGoogle) {
+      void signOutUser();
+    }
+  }, [user]);
+
+  const openLogin = useCallback((reason?: string) => {
+    setLoginReason(reason);
+    setLoginOpen(true);
+  }, []);
 
   const persistCart = useCallback((next: CartItem[]) => {
     setCartItems(next);
@@ -600,12 +679,15 @@ export default function App() {
         interactiveMode={interactiveMode}
         scrollProgress={scrollProgress}
         cartCount={cartCount}
+        user={user}
         onSelectScene={handleTopNavSelect}
         onToggleInteractive={() => {
           if (interactiveMode) handleExitExplore();
           else handleEnterExplore(activeSceneId);
         }}
         onOpenCart={() => setCartOpen(true)}
+        onOpenLogin={() => openLogin('Sign in to manage your account and place orders.')}
+        onSignOut={handleSignOut}
       />
 
       {/* Projected 3D technical dimension callout labels (visible on Specs chapter or Dims toggle) */}
@@ -654,14 +736,25 @@ export default function App() {
         />
       )}
 
-      {/* Slide-over Cart Drawer */}
+      {/* Slide-over Cart Drawer (gated behind Pip Login to place orders) */}
       <CartDrawer
         open={cartOpen}
         items={cartItems}
+        user={user}
         onClose={() => setCartOpen(false)}
         onUpdateQty={handleUpdateCartQty}
         onRemoveItem={handleRemoveCartItem}
         onClearCart={handleClearCart}
+        onRequestLogin={() => openLogin('Sign in to confirm your details and place this order.')}
+        onSignOut={handleSignOut}
+      />
+
+      {/* Interactive Pip Robot Sign-In Modal */}
+      <PipLoginModal
+        open={loginOpen}
+        reason={loginReason}
+        onClose={() => setLoginOpen(false)}
+        onSuccess={handleAuthSuccess}
       />
 
       {/* FREE 3D EXPLORE MODE OVERLAYS (360° orbit + Hotspots + Collapsible Dock) */}
