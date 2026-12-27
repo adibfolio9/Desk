@@ -28,12 +28,12 @@ export function createShowroomHall(maxAnisotropy: number): ShowroomHall {
 
   // 1. Main polished dark showroom floor (y = -0.06 below central plinth)
   const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x22252b,
+    color: 0x363d49,
     map: floorTex.map,
     roughnessMap: floorTex.roughnessMap,
-    roughness: 0.42,
-    metalness: 0.34,
-    envMapIntensity: 0.9,
+    roughness: 0.4,
+    metalness: 0.28,
+    envMapIntensity: 1.0,
   });
   const floorMesh = new THREE.Mesh(new THREE.CircleGeometry(hallRadius + 0.5, 96), floorMat);
   floorMesh.rotation.x = -Math.PI / 2;
@@ -62,18 +62,18 @@ export function createShowroomHall(maxAnisotropy: number): ShowroomHall {
   const plinthHeight = 0.06;
 
   const plinthTopMat = new THREE.MeshStandardMaterial({
-    color: 0x1c1f24,
+    color: 0x2d333e,
     map: floorTex.map,
     roughnessMap: floorTex.roughnessMap,
-    roughness: 0.48,
-    metalness: 0.28,
-    envMapIntensity: 0.95,
+    roughness: 0.46,
+    metalness: 0.24,
+    envMapIntensity: 1.0,
   });
   const plinthSideMat = new THREE.MeshStandardMaterial({
-    color: 0x131519,
-    roughness: 0.38,
-    metalness: 0.65,
-    envMapIntensity: 1.0,
+    color: 0x1b2029,
+    roughness: 0.36,
+    metalness: 0.62,
+    envMapIntensity: 1.05,
   });
 
   const plinth = new THREE.Mesh(
@@ -94,11 +94,11 @@ export function createShowroomHall(maxAnisotropy: number): ShowroomHall {
   rimTrim.position.y = -0.003;
   root.add(rimTrim);
 
-  // Subtle recessed perimeter glow ring beneath plinth edge
+  // Subtle recessed Furnoone sage perimeter glow ring beneath plinth edge
   const plinthRingMat = new THREE.MeshStandardMaterial({
-    color: 0x1f2228,
-    emissive: new THREE.Color(0xeef1f5),
-    emissiveIntensity: 0.85,
+    color: 0x24332d,
+    emissive: new THREE.Color(0x8ff0c2),
+    emissiveIntensity: 0.55,
     roughness: 0.2,
     metalness: 0.1,
     toneMapped: false,
@@ -111,12 +111,44 @@ export function createShowroomHall(maxAnisotropy: number): ShowroomHall {
   plinthLightRing.position.y = -0.052;
   root.add(plinthLightRing);
 
-  // 3. Outer circular rotunda enclosure wall (dark matte concrete)
-  const wallMat = new THREE.MeshStandardMaterial({
-    color: 0x131518,
-    roughness: 0.88,
-    metalness: 0.08,
+  // 3. Outer circular rotunda enclosure wall (luminous studio cyclorama gradient)
+  const wallMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
+    depthWrite: true,
+    uniforms: {
+      uBottomColor: { value: new THREE.Color(0x181e28) },
+      uHorizonColor: { value: new THREE.Color(0x374154) },
+      uTopColor: { value: new THREE.Color(0x11151d) },
+      uAccentColor: { value: new THREE.Color(0x28453d) },
+      uHeight: { value: hallHeight },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vLocalPos;
+      void main() {
+        vLocalPos = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uBottomColor;
+      uniform vec3 uHorizonColor;
+      uniform vec3 uTopColor;
+      uniform vec3 uAccentColor;
+      uniform float uHeight;
+      varying vec3 vLocalPos;
+      void main() {
+        float h = clamp((vLocalPos.y + uHeight * 0.5) / uHeight, 0.0, 1.0);
+        // Smooth studio glow band slightly below eye level so the dark desk pops cleanly
+        float horizonGlow = exp(-pow((h - 0.28) * 3.1, 2.0));
+        vec3 baseGrad = mix(uBottomColor, uTopColor, smoothstep(0.18, 0.92, h));
+        vec3 col = mix(baseGrad, uHorizonColor, horizonGlow * 0.92);
+        // Very restrained sage-emerald ambient wash behind the hero arch axis
+        float ang = atan(vLocalPos.x, vLocalPos.z);
+        float backGlow = pow(0.5 + 0.5 * cos(ang + 2.4), 3.0) * horizonGlow;
+        col += uAccentColor * backGlow * 0.42;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
   });
   const rotundaWall = new THREE.Mesh(
     new THREE.CylinderGeometry(hallRadius, hallRadius, hallHeight, 64, 1, true),
@@ -127,7 +159,7 @@ export function createShowroomHall(maxAnisotropy: number): ShowroomHall {
 
   // Ceiling slab
   const ceilingMat = new THREE.MeshStandardMaterial({
-    color: 0x0c0d10,
+    color: 0x11151d,
     roughness: 0.92,
     metalness: 0.06,
   });
@@ -140,10 +172,10 @@ export function createShowroomHall(maxAnisotropy: number): ShowroomHall {
   const ribCount = 64;
   const ribGeo = new THREE.BoxGeometry(0.14, hallHeight - 0.2, 0.22);
   const ribMat = new THREE.MeshStandardMaterial({
-    color: 0x181b20,
-    roughness: 0.72,
-    metalness: 0.18,
-    envMapIntensity: 0.6,
+    color: 0x242a35,
+    roughness: 0.68,
+    metalness: 0.22,
+    envMapIntensity: 0.72,
   });
   const ribs = new THREE.InstancedMesh(ribGeo, ribMat, ribCount);
   const dummy = new THREE.Object3D();
@@ -192,18 +224,18 @@ export function createShowroomHall(maxAnisotropy: number): ShowroomHall {
   });
 
   const archMat = new THREE.MeshStandardMaterial({
-    color: 0x171a1f,
-    roughness: 0.68,
-    metalness: 0.16,
-    envMapIntensity: 0.65,
+    color: 0x242a36,
+    roughness: 0.64,
+    metalness: 0.2,
+    envMapIntensity: 0.78,
   });
 
-  // Subtle recessed architectural cove strips lighting each arch niche
+  // Subtle recessed architectural cove strips lighting each arch niche with refined Furnoone sage
   const archAccentMat = new THREE.MeshStandardMaterial({
-    color: 0x20242c,
-    emissive: new THREE.Color(0xcfd6e2),
-    emissiveIntensity: 0.42,
-    roughness: 0.3,
+    color: 0x2a3b36,
+    emissive: new THREE.Color(0x8ff0c2),
+    emissiveIntensity: 0.36,
+    roughness: 0.28,
     metalness: 0.1,
   });
 
@@ -298,8 +330,8 @@ export function createShowroomHall(maxAnisotropy: number): ShowroomHall {
     setRevealIntensity: (factor: number) => {
       const f = Math.max(0.0, Math.min(1.0, factor));
       haloDiffuserMat.emissiveIntensity = 0.08 + f * 1.28;
-      plinthRingMat.emissiveIntensity = 0.05 + f * 0.82;
-      archAccentMat.emissiveIntensity = 0.04 + f * 0.42;
+      plinthRingMat.emissiveIntensity = 0.05 + f * 0.52;
+      archAccentMat.emissiveIntensity = 0.04 + f * 0.36;
     },
     dispose: () => {
       floorTex.map.dispose();

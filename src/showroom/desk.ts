@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DESK_GEOMETRY } from '../content';
+import { DESK_GEOMETRY, type DeskVariantAppearance } from '../content';
 import {
   createCarbonFiberTextures,
   createControllerDisplay,
@@ -21,6 +21,7 @@ export interface DeskRig {
   controllerDisplay: ControllerDisplayHandle;
   setHeightMeters: (heightM: number, activeButton?: 'up' | 'down' | 'm' | null) => void;
   setAssembleProgress: (progress01: number) => void;
+  setVariantAppearance: (appearance: DeskVariantAppearance) => void;
   setWirelessGlow: (intensity: number) => void;
   setUsbGlow: (intensity: number) => void;
   setCompareGhostVisible: (visible: boolean, targetHeightM?: number) => void;
@@ -1177,6 +1178,17 @@ export function createGamingDesk(maxAnisotropy: number): DeskRig {
     applyTransforms();
   };
 
+  const setVariantAppearance = (appearance: DeskVariantAppearance) => {
+    matCarbonTop.color.setHex(appearance.topTintHex);
+    matCarbonTop.roughness = appearance.topRoughness;
+    matCarbonTop.clearcoat = appearance.topClearcoat;
+    matCarbonEdge.color.setHex(appearance.edgeTintHex);
+    matMetalFrame.color.setHex(appearance.frameHex);
+    matMetalFrame.metalness = appearance.frameMetalness;
+    matSculptedFoot.color.setHex(appearance.footHex);
+    matSculptedFoot.metalness = Math.min(0.92, appearance.frameMetalness + 0.06);
+  };
+
   setHeightMeters(DESK_GEOMETRY.initialHeightM, null);
 
   return {
@@ -1193,6 +1205,7 @@ export function createGamingDesk(maxAnisotropy: number): DeskRig {
     controllerDisplay,
     setHeightMeters,
     setAssembleProgress,
+    setVariantAppearance,
     setWirelessGlow: (intensity: number) => {
       glowRingMat.opacity = Math.max(0, Math.min(0.85, intensity));
     },

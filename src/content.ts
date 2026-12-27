@@ -1,5 +1,5 @@
 export const DESK_SPECS = {
-  brand: 'Green Soul',
+  brand: 'Furnoone',
   model: 'Height-Adjustable Electric Gaming Desk',
   minHeightCm: 73,
   maxHeightCm: 118,
@@ -18,6 +18,153 @@ export const DESK_SPECS = {
   memory: 'Memory presets',
   accessories: 'Headphone hook and cup holder',
 } as const;
+
+export type DeskVariantId = 'apex-160' | 'compact-120' | 'studio-180' | 'heritage-160';
+
+export interface DeskVariantAppearance {
+  scaleX: number;
+  scaleZ: number;
+  topTintHex: number;
+  edgeTintHex: number;
+  frameHex: number;
+  footHex: number;
+  topRoughness: number;
+  topClearcoat: number;
+  frameMetalness: number;
+}
+
+export interface DeskVariant {
+  id: DeskVariantId;
+  code: string;
+  name: string;
+  seriesLabel: string;
+  headline: string;
+  description: string;
+  finish: string;
+  swatchHex: string;
+  dimensionsLabel: string;
+  dimensionsSub: string;
+  heightRangeLabel: string;
+  loadLabel: string;
+  powerLabel: string;
+  powerSub: string;
+  appearance: DeskVariantAppearance;
+}
+
+export const HERO_DESK_VARIANTS: DeskVariant[] = [
+  {
+    id: 'apex-160',
+    code: '01',
+    name: 'Apex Pro 160',
+    seriesLabel: 'Flagship Series',
+    headline: 'Built to elevate your game.',
+    description:
+      'Asymmetric carbon-fibre desktop with precision electric lift, sculpted steel legs, and flush wireless charging.',
+    finish: 'Carbon Black',
+    swatchHex: '#1f2329',
+    dimensionsLabel: '160 × 75 cm',
+    dimensionsSub: 'Ergonomic carbon-fibre top',
+    heightRangeLabel: '73–118 cm',
+    loadLabel: '80 kg',
+    powerLabel: 'Wireless + USB-A',
+    powerSub: 'Flush desktop module',
+    appearance: {
+      scaleX: 1.0,
+      scaleZ: 1.0,
+      topTintHex: 0xffffff,
+      edgeTintHex: 0xffffff,
+      frameHex: 0x16171a,
+      footHex: 0x18191d,
+      topRoughness: 0.72,
+      topClearcoat: 0.42,
+      frameMetalness: 0.68,
+    },
+  },
+  {
+    id: 'compact-120',
+    code: '02',
+    name: 'Stealth 120',
+    seriesLabel: 'Compact Series',
+    headline: 'Focused footprint, full lift.',
+    description:
+      'Streamlined desk proportions engineered for smaller rooms without sacrificing electric height presets or stability.',
+    finish: 'Matte Slate',
+    swatchHex: '#4f5b6d',
+    dimensionsLabel: '120 × 60 cm',
+    dimensionsSub: 'Compact matte slate surface',
+    heightRangeLabel: '73–118 cm',
+    loadLabel: '70 kg',
+    powerLabel: 'Wireless + USB-A',
+    powerSub: 'Low-profile edge power',
+    appearance: {
+      scaleX: 0.78,
+      scaleZ: 0.88,
+      topTintHex: 0xc2cde0,
+      edgeTintHex: 0xaab7cc,
+      frameHex: 0x262c38,
+      footHex: 0x2b3341,
+      topRoughness: 0.84,
+      topClearcoat: 0.16,
+      frameMetalness: 0.6,
+    },
+  },
+  {
+    id: 'studio-180',
+    code: '03',
+    name: 'Studio Wide 180',
+    seriesLabel: 'Extended Series',
+    headline: 'Room for every screen.',
+    description:
+      'Extended dual-monitor span paired with brushed silver steel columns and reinforced 95 kg lifting hardware.',
+    finish: 'Brushed Silver',
+    swatchHex: '#c4cbd6',
+    dimensionsLabel: '180 × 75 cm',
+    dimensionsSub: 'Wide studio surface',
+    heightRangeLabel: '72–120 cm',
+    loadLabel: '95 kg',
+    powerLabel: 'Wireless + USB-A',
+    powerSub: 'Dual-device ready',
+    appearance: {
+      scaleX: 1.12,
+      scaleZ: 1.05,
+      topTintHex: 0xe6ecf5,
+      edgeTintHex: 0xd0d7e2,
+      frameHex: 0x8e96a3,
+      footHex: 0xa0a8b5,
+      topRoughness: 0.64,
+      topClearcoat: 0.36,
+      frameMetalness: 0.86,
+    },
+  },
+  {
+    id: 'heritage-160',
+    code: '04',
+    name: 'Atelier 160',
+    seriesLabel: 'Warm Edition',
+    headline: 'Crafted warmth, quiet motion.',
+    description:
+      'Smoked walnut-toned finish paired with matte charcoal steel architecture for creator studios and home offices.',
+    finish: 'Smoked Walnut',
+    swatchHex: '#8d684a',
+    dimensionsLabel: '160 × 75 cm',
+    dimensionsSub: 'Smoked walnut finish',
+    heightRangeLabel: '73–118 cm',
+    loadLabel: '80 kg',
+    powerLabel: 'Wireless + USB-A',
+    powerSub: 'Concealed surface pad',
+    appearance: {
+      scaleX: 1.0,
+      scaleZ: 1.0,
+      topTintHex: 0xd8aa82,
+      edgeTintHex: 0x9e7453,
+      frameHex: 0x1d1a18,
+      footHex: 0x24201c,
+      topRoughness: 0.78,
+      topClearcoat: 0.24,
+      frameMetalness: 0.62,
+    },
+  },
+];
 
 export const TECHNICAL_SPECS = [
   { label: 'Motor', value: 'Single motor' },
@@ -85,8 +232,8 @@ export const SCENE_CHAPTERS: SceneChapter[] = [
     headline: 'BUILT TO ELEVATE YOUR GAME.',
     description: 'One desk. Multiple possibilities. A workspace designed around you.',
     camera: {
-      position: [-2.68, 1.62, 3.22],
-      target: [0.0, 0.54, 0.02],
+      position: [-2.72, 1.56, 3.32],
+      target: [0.0, 0.48, 0.02],
       trackHeight: 0.35,
       fov: 38,
     },
@@ -544,8 +691,8 @@ export interface CatalogProduct {
 
 export const CATALOG_PRODUCTS: CatalogProduct[] = [
   {
-    id: 'greensoul-electric-desk-160',
-    name: 'Green Soul Electric Gaming Desk',
+    id: 'furnoone-electric-desk-160',
+    name: 'Furnoone Electric Gaming Desk',
     category: 'Hero Product · Interactive 3D',
     specs: '160 × 60/75 cm · 73–118 cm lift · 80 kg capacity',
     image: '/assets/aistudio/image_5786aba2.png',
@@ -554,38 +701,29 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     actionLabel: 'Add to Cart',
   },
   {
-    id: 'desk-compact-carbon',
-    name: 'Stealth Compact Desk',
-    category: 'Compact Workstation',
-    specs: 'Carbon-fibre finish · Tapered steel legs',
-    image: '/src/assets/images/desk_compact_studio_1798349919384.jpg',
+    id: 'furnoone-gaming-chair',
+    name: 'Gaming Chair',
+    category: 'Ergonomic Seating',
+    specs: 'Carbon-texture bolsters · 4D armrests · Reclining steel base',
+    image: '/src/assets/images/gaming_chair_studio_1798379188987.jpg',
     priceLabel: 'Price on request',
     actionLabel: 'Add to Cart',
   },
   {
-    id: 'desk-lshape-electric',
-    name: 'Command L-Corner Desk',
-    category: 'Corner Electric Frame',
-    specs: 'L-shaped carbon-fibre top · Telescopic columns',
-    image: '/src/assets/images/desk_lshape_studio_1798349918721.jpg',
+    id: 'furnoone-office-chair',
+    name: 'Office Chair',
+    category: 'Task Seating',
+    specs: 'Breathable mesh back · Adaptive lumbar · Aluminum base',
+    image: '/src/assets/images/office_chair_studio_1798379190221.jpg',
     priceLabel: 'Price on request',
     actionLabel: 'Add to Cart',
   },
   {
-    id: 'desk-wide-electric',
-    name: 'Studio Wide Electric Desk',
-    category: 'Extended Standing Desk',
-    specs: 'Wide ergonomic top · Integrated charging pad',
-    image: '/src/assets/images/desk_executive_studio_1798349919780.jpg',
-    priceLabel: 'Price on request',
-    actionLabel: 'Add to Cart',
-  },
-  {
-    id: 'desk-minimal-fixed',
-    name: 'Minimal Fixed Desk',
-    category: 'Fixed-Height Edition',
-    specs: 'Bevelled carbon-fibre edge · Sculpted frame',
-    image: '/src/assets/images/desk_minimal_studio_1798349919203.jpg',
+    id: 'furnoone-desk-accessories',
+    name: 'Additional Desk Accessories',
+    category: 'Main Table Add-Ons',
+    specs: 'Monitor arm · Cable tray · Headphone hook & cup holder',
+    image: '/src/assets/images/desk_accessories_studio_1798379190189.jpg',
     priceLabel: 'Price on request',
     actionLabel: 'Add to Cart',
   },

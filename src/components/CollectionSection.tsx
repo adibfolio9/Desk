@@ -120,7 +120,7 @@ export function HeroEcommerceCard({
 /**
  * Full curated desk catalog band:
  * Row 1 — Full-width 12-col Flagship Hero E-Commerce Card with studio imagery, spec cells & quantity picker.
- * Row 2 — Perfectly balanced 4-column grid of sibling desk editions with aligned footer baselines.
+ * Row 2 — Balanced 3-column grid (02 Gaming Chair, 03 Office Chair, 04 Additional Desk Accessories).
  */
 export function CollectionSection({
   onAddProduct,
@@ -163,7 +163,7 @@ export function CollectionSection({
               className="text-[clamp(1.7rem,3.2vw,2.55rem)] leading-[1.08] tracking-[0.01em] text-[#f4f4f2]"
               style={{ textWrap: 'balance' }}
             >
-              One flagship 3D desk. A full collection.
+              One flagship 3D desk. Built for a complete setup.
             </h2>
           </div>
           <button
@@ -305,8 +305,8 @@ export function CollectionSection({
           </div>
         </article>
 
-        {/* ROW 2 — Perfectly Balanced 4-Column Sibling Desk Collection */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* ROW 2 — Balanced 3-Column Companion Lineup (02, 03, 04) */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {siblingProducts.map((product, index) => {
             const isAdded = recentlyAddedId === product.id;
             const indexLabel = String(index + 2).padStart(2, '0');

@@ -23,7 +23,7 @@ interface CartDrawerProps {
   onSignOut: () => void;
 }
 
-const ORDERS_STORAGE_KEY = 'greensoul-orders-v1';
+const ORDERS_STORAGE_KEY = 'furnoone-orders-v1';
 
 export function CartDrawer({
   open,
@@ -81,7 +81,7 @@ export function CartDrawer({
         setConfirmedEmail(saved.userEmail);
         setOrderId(saved.orderId);
       } else {
-        const newOrderId = `GS-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+        const newOrderId = `FN-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
         try {
           const existing = JSON.parse(window.localStorage.getItem(ORDERS_STORAGE_KEY) || '[]');
           const list = Array.isArray(existing) ? existing : [];

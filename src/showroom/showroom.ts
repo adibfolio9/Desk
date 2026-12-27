@@ -8,6 +8,7 @@ import {
   DESK_GEOMETRY,
   HOTSPOTS,
   SCENE_CHAPTERS,
+  type DeskVariantAppearance,
   type ExplorerViewDef,
   type SceneId,
 } from '../content';
@@ -127,6 +128,10 @@ export class ShowroomEngine {
   private explorerExploded = false;
   private explorerRotate = false;
 
+  // Multi-variant smooth scale targets (Y stays strictly 1.0 so feet stay grounded)
+  private targetScaleX = 1.0;
+  private targetScaleZ = 1.0;
+
   // Pointer & raycast helpers
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
@@ -149,7 +154,7 @@ export class ShowroomEngine {
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.18;
+    this.renderer.toneMappingExposure = 1.24;
     this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -167,8 +172,8 @@ export class ShowroomEngine {
 
     // 2. Scene & horizon-matched subtle depth fog
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0b0c0f);
-    this.scene.fog = new THREE.FogExp2(0x0b0c0f, 0.048);
+    this.scene.background = new THREE.Color(0x161b24);
+    this.scene.fog = new THREE.FogExp2(0x181e28, 0.03);
 
     // 3. Camera
     const width = container.clientWidth || window.innerWidth;
@@ -967,6 +972,17 @@ export class ShowroomEngine {
 
     this.desk.setAssembleProgress(this.assembleProgress);
 
+    // Smoothly morph table footprint when user switches variants in the Hero
+    const sx = this.desk.root.scale.x;
+    const sz = this.desk.root.scale.z;
+    if (Math.abs(sx - this.targetScaleX) > 0.001 || Math.abs(sz - this.targetScaleZ) > 0.001) {
+      this.desk.root.scale.set(
+        damp(sx, this.targetScaleX, 6.5, dt),
+        1.0,
+        damp(sz, this.targetScaleZ, 6.5, dt),
+      );
+    }
+
     this.assembleTimer += dt;
     if (this.callbacks.onAssembleUpdate && this.assembleTimer >= 0.06) {
       this.assembleTimer = 0;
@@ -1034,6 +1050,12 @@ export class ShowroomEngine {
     } else {
       this.callbacks.onProjectedDimensions([]);
     }
+  }
+
+  public setDeskVariant(appearance: DeskVariantAppearance): void {
+    this.targetScaleX = appearance.scaleX;
+    this.targetScaleZ = appearance.scaleZ;
+    this.desk.setVariantAppearance(appearance);
   }
 
   public dispose(): void {

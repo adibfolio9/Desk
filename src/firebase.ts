@@ -136,7 +136,7 @@ function generateOrderId(): string {
   const year = new Date().getFullYear();
   const suffix = Math.random().toString(36).slice(2, 6).toUpperCase().replace(/[^A-Z0-9]/g, 'X');
   const num = String(Math.floor(1000 + Math.random() * 9000));
-  return `GS-${year}-${suffix}-${num}`;
+  return `FN-${year}-${suffix}-${num}`;
 }
 
 export async function syncUserProfile(user: User): Promise<void> {
@@ -216,7 +216,7 @@ export async function saveOrderToFirestore(input: SaveOrderInput): Promise<Saved
 
   const sanitizedItems: OrderLineItem[] = input.items.slice(0, LIMITS.itemsMax).map((item) => ({
     id: clampStr(item.id, LIMITS.itemIdMax) || 'desk-item',
-    name: clampStr(item.name, LIMITS.itemNameMax) || 'Green Soul Desk',
+    name: clampStr(item.name, LIMITS.itemNameMax) || 'Furnoone Desk',
     variant: clampStr(item.variant, LIMITS.itemVariantMax) || 'Standard finish',
     qty: Math.max(1, Math.min(LIMITS.itemQtyMax, Math.round(item.qty))),
   }));

@@ -1,4 +1,4 @@
-# Security Specification — Green Soul Showroom
+# Security Specification — Furnoone Showroom
 
 ## Phase 0: Data Invariants
 1. **Default Deny**: No Firestore document is readable or writable unless explicitly permitted by a matching rule.

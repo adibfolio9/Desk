@@ -25,7 +25,7 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Te
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x0b0c0f);
+  envScene.background = new THREE.Color(0x1b222e);
 
   // Overhead luminous ring softbox (mirrors the showroom halo!)
   const ringGeo = new THREE.TorusGeometry(6.2, 0.35, 16, 64);
@@ -93,8 +93,8 @@ export function createShowroomLighting(isSoftwareGl: boolean): ShowroomLighting 
   const group = new THREE.Group();
   group.name = 'showroomLighting';
 
-  // Warm-cool architectural hemisphere fill (prevents crushed blacks)
-  const hemiLight = new THREE.HemisphereLight(0xdce3ee, 0x262930, 0.92);
+  // Warm-cool architectural hemisphere fill (prevents crushed blacks against slate cyclorama)
+  const hemiLight = new THREE.HemisphereLight(0xe4ebf6, 0x323947, 1.05);
   hemiLight.position.set(0, 8, 0);
   group.add(hemiLight);
 
@@ -117,7 +117,7 @@ export function createShowroomLighting(isSoftwareGl: boolean): ShowroomLighting 
   group.add(keyLight);
 
   // Cool architectural rim light sculpting desktop edge and leg profiles
-  const rimLight = new THREE.DirectionalLight(0xd4e2f4, 1.85);
+  const rimLight = new THREE.DirectionalLight(0xd9e8fb, 2.15);
   rimLight.position.set(3.6, 3.4, -3.8);
   group.add(rimLight);
 

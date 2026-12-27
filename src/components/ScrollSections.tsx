@@ -5,12 +5,8 @@ import {
   ArrowUpRight,
   Check,
   Compass,
-  Layers,
   Minus,
-  Pause,
-  Play,
   Plus,
-  RotateCw,
   Save,
   ShoppingBag,
 } from 'lucide-react';
@@ -19,8 +15,11 @@ import {
   DEFAULT_MEMORY_PRESETS,
   DESK_SPECS,
   DIMENSION_LABELS,
+  HERO_DESK_VARIANTS,
   TECHNICAL_SPECS,
   type CatalogProduct,
+  type DeskVariant,
+  type DeskVariantId,
   type ExplorerViewId,
   type MemoryPreset,
   type SceneId,
@@ -55,9 +54,11 @@ interface ScrollSectionsProps {
   onSelectPreset: (id: MemoryPreset['id']) => void;
   onSavePreset: (id: MemoryPreset['id']) => void;
   onCycleMemory: () => void;
-  onAddToCart: (qty: number) => void;
+  onAddToCart: (qty: number, variant?: DeskVariant) => void;
   onAddCatalogProduct: (product: CatalogProduct, qty?: number) => void;
   onOpenCart: () => void;
+  activeVariantId: DeskVariantId;
+  onSelectVariant: (id: DeskVariantId) => void;
 }
 
 export function ScrollSections({
@@ -66,12 +67,6 @@ export function ScrollSections({
   presetValues,
   activePresetId,
   savedNotice,
-  assembleProgress,
-  assemblePhase,
-  heroAssembleMode,
-  heroRotateEnabled,
-  onChangeHeroAssembleMode,
-  onToggleHeroRotate,
   explorerViewId,
   explorerExploded,
   explorerRotate,
@@ -89,132 +84,61 @@ export function ScrollSections({
   onAddToCart,
   onAddCatalogProduct,
   onOpenCart,
+  activeVariantId,
 }: ScrollSectionsProps) {
   const displayCm = Math.round(heightCm);
   const displayFt = cmToFeet(heightCm);
   const [orderQty, setOrderQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
 
+  const activeVariant =
+    HERO_DESK_VARIANTS.find((v) => v.id === activeVariantId) ?? HERO_DESK_VARIANTS[0];
+
   const handleAdd = () => {
-    onAddToCart(orderQty);
+    onAddToCart(orderQty, activeVariant);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 2000);
   };
 
   return (
     <main className="relative z-10 w-full pointer-events-none">
-      {/* 01 — HERO OVERVIEW (Rotating Table Assemble View + minimal editorial lockup) */}
+      {/* 01 — HERO OVERVIEW (Minimal, unobstructed 3D stage) */}
       <section
         id="section-overview"
         data-scene="overview"
-        className="relative flex min-h-screen w-full flex-col items-center justify-end px-6 pb-10 pt-24 text-center md:px-14 md:pb-12"
+        className="relative flex min-h-screen w-full flex-col justify-end overflow-x-clip"
       >
-        <div className="pointer-events-auto flex max-w-2xl flex-col items-center space-y-3">
-          <p className="font-mono-tech text-[11px] tracking-[0.22em] text-[#b4b7be]">
-            {DESK_SPECS.brand} · Rotating Assemble View
-          </p>
+        <div className="relative w-full bg-gradient-to-t from-[#0d1118]/92 via-[#0d1118]/50 to-transparent pt-24 pb-9 md:pt-28 md:pb-12">
+          <div className="pointer-events-auto mx-auto flex w-full max-w-[1440px] flex-col items-start gap-3 px-6 md:px-12">
+            <h1
+              className="max-w-2xl text-[clamp(2.2rem,4.4vw,3.75rem)] leading-[1.03] tracking-[-0.015em] text-[#f4f4f2]"
+              style={{ textWrap: 'balance' }}
+            >
+              {activeVariant.headline}
+            </h1>
 
-          <h1
-            className="text-[clamp(1.95rem,4.4vw,3.45rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[#f4f4f2]"
-            style={{ textWrap: 'balance' }}
-          >
-            BUILT TO ELEVATE YOUR GAME.
-          </h1>
+            <p className="font-mono-tech text-[12px] text-[#b4b8c1]">
+              {activeVariant.dimensionsLabel} · {activeVariant.finish}
+            </p>
 
-          {/* Compact Assembly Progress Hairline */}
-          <div className="flex w-full max-w-[280px] flex-col items-center gap-1.5 pt-0.5">
-            <div className="flex w-full items-center justify-between font-mono-tech text-[10.5px] text-[#b4b7be]">
-              <span>
-                {assemblePhase === 'exploded'
-                  ? 'Exploded View'
-                  : assemblePhase === 'assembling'
-                    ? 'Assembling'
-                    : assemblePhase === 'disassembling'
-                      ? 'Exploding'
-                      : 'Assembled'}
-              </span>
-              <span className="text-[#f4f4f2]">{Math.round(assembleProgress * 100)}%</span>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => onEnterExplore('overview')}
+                className="inline-flex h-11 items-center gap-2 whitespace-nowrap bg-[#f4f4f2] px-6 text-[13px] font-medium text-[#090a0c] transition-colors duration-150 hover:bg-white"
+              >
+                <Compass className="h-4 w-4" />
+                Explore in 3D
+              </button>
+              <button
+                type="button"
+                onClick={() => onAddToCart(1, activeVariant)}
+                className="inline-flex h-11 items-center gap-2 whitespace-nowrap border border-white/25 bg-[#0c0d10]/70 px-5 text-[13px] font-medium text-[#f4f4f2] backdrop-blur-sm transition-colors duration-150 hover:border-white/55 hover:bg-white/10"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                Add to Cart
+              </button>
             </div>
-            <div className="h-[2px] w-full overflow-hidden bg-white/15">
-              <div
-                className="h-full bg-[#f4f4f2] transition-[width] duration-75 ease-linear"
-                style={{ width: `${Math.round(assembleProgress * 100)}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Interactive Assemble Mode + Rotation Controls */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
-            <button
-              type="button"
-              onClick={() => onChangeHeroAssembleMode(heroAssembleMode === 'auto' ? 'assembled' : 'auto')}
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-[11.5px] font-medium transition-colors ${
-                heroAssembleMode === 'auto'
-                  ? 'border-white/70 bg-white text-[#090a0c]'
-                  : 'border-white/20 bg-[#0c0d10]/85 text-[#d6d8dd] hover:border-white/45 hover:text-white'
-              }`}
-            >
-              {heroAssembleMode === 'auto' ? (
-                <Pause className="h-3 w-3" />
-              ) : (
-                <Play className="h-3 w-3" />
-              )}
-              {heroAssembleMode === 'auto' ? 'Auto Loop' : 'Play Loop'}
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onChangeHeroAssembleMode(heroAssembleMode === 'exploded' ? 'assembled' : 'exploded')
-              }
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-[11.5px] font-medium transition-colors ${
-                heroAssembleMode === 'exploded'
-                  ? 'border-white/70 bg-white text-[#090a0c]'
-                  : 'border-white/20 bg-[#0c0d10]/85 text-[#d6d8dd] hover:border-white/45 hover:text-white'
-              }`}
-            >
-              <Layers className="h-3 w-3" />
-              {heroAssembleMode === 'exploded' ? 'Assemble' : 'Explode'}
-            </button>
-            <button
-              type="button"
-              aria-pressed={heroRotateEnabled}
-              onClick={onToggleHeroRotate}
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-[11.5px] font-medium transition-colors ${
-                heroRotateEnabled
-                  ? 'border-white/40 bg-white/12 text-[#f4f4f2]'
-                  : 'border-white/18 bg-[#0c0d10]/85 text-[#9ea2aa] hover:border-white/40 hover:text-white'
-              }`}
-            >
-              <RotateCw className="h-3 w-3" />
-              Rotate
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1.5">
-            <button
-              type="button"
-              onClick={() => onEnterExplore('overview')}
-              className="inline-flex items-center gap-2 whitespace-nowrap bg-[#f4f4f2] px-5 py-2.5 text-[12.5px] font-medium text-[#090a0c] hover:bg-white transition-colors"
-            >
-              <Compass className="h-4 w-4" />
-              Explore in 3D
-            </button>
-            <button
-              type="button"
-              onClick={() => onAddToCart(1)}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap border border-white/25 bg-[#0c0d10]/80 px-4 py-2.5 text-[12.5px] font-medium text-[#f4f4f2] hover:border-white/55 hover:bg-white/12 transition-colors"
-            >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              Add to Cart
-            </button>
-            <button
-              type="button"
-              onClick={() => onScrollToSection('design')}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2.5 text-[12.5px] font-medium text-[#b4b7be] hover:text-white transition-colors"
-            >
-              Discover
-              <ArrowDown className="h-3.5 w-3.5" />
-            </button>
           </div>
         </div>
       </section>

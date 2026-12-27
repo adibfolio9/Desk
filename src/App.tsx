@@ -3,8 +3,11 @@ import {
   DEFAULT_MEMORY_PRESETS,
   DESK_SPECS,
   EXPLORER_VIEWS,
+  HERO_DESK_VARIANTS,
   SCENE_CHAPTERS,
   type CatalogProduct,
+  type DeskVariant,
+  type DeskVariantId,
   type ExplorerViewId,
   type MemoryPreset,
   type SceneId,
@@ -22,9 +25,9 @@ import { CartDrawer, type CartItem } from './components/CartDrawer';
 import { signOutUser, subscribeAuthState } from './firebase';
 import { PipLoginModal, type AuthUser } from './components/PipLoginModal';
 
-const STORAGE_KEY = 'greensoul-desk-presets-v1';
-const CART_STORAGE_KEY = 'greensoul-desk-cart-v1';
-const USER_STORAGE_KEY = 'greensoul-user-v1';
+const STORAGE_KEY = 'furnoone-desk-presets-v1';
+const CART_STORAGE_KEY = 'furnoone-desk-cart-v1';
+const USER_STORAGE_KEY = 'furnoone-user-v1';
 
 function loadSavedUser(): AuthUser | null {
   try {
@@ -113,6 +116,7 @@ export default function App() {
   const [assemblePhase, setAssemblePhase] = useState<'exploded' | 'assembling' | 'assembled' | 'disassembling'>('exploded');
   const [heroAssembleMode, setHeroAssembleMode] = useState<HeroAssembleMode>('auto');
   const [heroRotateEnabled, setHeroRotateEnabled] = useState(true);
+  const [activeVariantId, setActiveVariantId] = useState<DeskVariantId>('apex-160');
   const [explorerViewId, setExplorerViewId] = useState<ExplorerViewId>('hero');
   const [explorerExploded, setExplorerExploded] = useState(false);
   const [explorerRotate, setExplorerRotate] = useState(false);
@@ -184,9 +188,18 @@ export default function App() {
     }
   }, []);
 
+  const handleSelectVariant = useCallback((id: DeskVariantId) => {
+    setActiveVariantId(id);
+    const variant = HERO_DESK_VARIANTS.find((v) => v.id === id);
+    if (variant) {
+      engineRef.current?.setDeskVariant(variant.appearance);
+    }
+  }, []);
+
   const handleAddToCart = useCallback(
-    (qty: number) => {
-      const id = 'greensoul-electric-desk-160';
+    (qty: number, variant?: DeskVariant) => {
+      const targetVariant = variant ?? HERO_DESK_VARIANTS[0];
+      const id = `furnoone-${targetVariant.id}`;
       const existing = cartItems.find((item) => item.id === id);
       const next = existing
         ? cartItems.map((item) => (item.id === id ? { ...item, qty: Math.min(20, item.qty + qty) } : item))
@@ -194,8 +207,8 @@ export default function App() {
             ...cartItems,
             {
               id,
-              name: `${DESK_SPECS.brand} ${DESK_SPECS.model}`,
-              variant: '160 × 60/75 cm · Black carbon-fibre finish',
+              name: `${DESK_SPECS.brand} ${targetVariant.name}`,
+              variant: `${targetVariant.dimensionsLabel} · ${targetVariant.finish} · ${targetVariant.loadLabel} load`,
               qty,
             },
           ];
@@ -647,7 +660,7 @@ export default function App() {
         className={`fixed inset-0 z-0 h-screen w-screen ${
           interactiveMode ? 'pointer-events-auto touch-none' : 'pointer-events-none'
         }`}
-        aria-label="Interactive 3D Green Soul Gaming Desk Showroom"
+        aria-label="Interactive 3D Furnoone Gaming Desk Showroom"
       />
 
       {/* Graceful WebGL context-lost fallback */}
@@ -733,6 +746,8 @@ export default function App() {
           onAddToCart={handleAddToCart}
           onAddCatalogProduct={handleAddCatalogProduct}
           onOpenCart={() => setCartOpen(true)}
+          activeVariantId={activeVariantId}
+          onSelectVariant={handleSelectVariant}
         />
       )}
 
